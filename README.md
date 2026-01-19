@@ -115,32 +115,6 @@ Enable debug mode in settings to see:
 - Visual scrolling zones
 - Console logging of simulation data
 
-## Contributing
-
-We welcome contributions! Please:
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
-
-### Development Guidelines
-
-- Follow Chrome Extension best practices
-- Test on multiple websites
-- Consider accessibility and performance
-- Update documentation for new features
-
-## License
-
-This project is licensed under the MIT License.
-
-## Support
-
-- **GitHub Issues**: Bug reports and feature requests
-- **Documentation**: Setup and usage guides
-
 ---
 
 **Made for accessible web browsing**
