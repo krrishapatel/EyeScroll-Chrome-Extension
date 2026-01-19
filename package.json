@@ -1,0 +1,33 @@
+{
+  "name": "eyescroll-extension",
+  "version": "1.0.0",
+  "description": "Eye tracking web scrolling Chrome extension",
+  "main": "src/background/background.js",
+  "scripts": {
+    "build": "echo 'Building EyeScroll extension...'",
+    "lint": "echo 'Linting EyeScroll extension...'",
+    "test": "echo 'Testing EyeScroll extension...'",
+    "package": "zip -r eyescroll-extension.zip . -x '*.git*' 'node_modules/*' '*.md'"
+  },
+  "keywords": [
+    "chrome-extension",
+    "eye-tracking",
+    "accessibility",
+    "web-navigation",
+    "computer-vision"
+  ],
+  "author": "EyeScroll Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/eyescroll-extension.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/eyescroll-extension/issues"
+  },
+  "homepage": "https://github.com/your-username/eyescroll-extension#readme",
+  "devDependencies": {},
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

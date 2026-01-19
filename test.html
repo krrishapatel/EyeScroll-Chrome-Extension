@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>EyeScroll Test Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+    <h1>🧪 EyeScroll Extension Test Page</h1>
+
+    <div class="test-section">
+        <h2>Test Results</h2>
+        <div id="content-script-status" class="status">Waiting for content script...</div>
+        <div id="popup-test-status" class="status">Click extension icon to test popup</div>
+    </div>
+
+    <div class="test-section">
+        <h2>Manual Tests</h2>
+        <button onclick="testContentScript()">Test Content Script</button>
+        <button onclick="checkConsole()">Check Console Logs</button>
+        <button onclick="reloadPage()">Reload Page</button>
+    </div>
+
+    <div class="test-section">
+        <h2>Instructions</h2>
+        <ol>
+            <li>Extension should show <strong>👁️✅ indicator</strong> in top-left</li>
+            <li>Console should show <strong>rocket ship messages</strong></li>
+            <li>Click extension icon - popup should work</li>
+            <li>If any step fails, report exactly what you see</li>
+        </ol>
+    </div>
+
+    <script>
+        // Test if content script is working
+        function testContentScript() {
+            const status = document.getElementById('content-script-status');
+            if (window.eyeScrollTest) {
+                status.className = 'status success';
+                status.textContent = '✅ Content script is responding!';
+            } else {
+                status.className = 'status error';
+                status.textContent = '❌ Content script not detected';
+            }
+        }
+
+        function checkConsole() {
+            console.log('🔍 Manual console check requested');
+            alert('Check browser console (F12) for EyeScroll messages');
+        }
+
+        function reloadPage() {
+            window.location.reload();
+        }
+
+        // Auto-test on load
+        setTimeout(testContentScript, 1000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EyeScroll Settings</title>
+    <link rel="stylesheet" href="options.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚙️ EyeScroll Advanced Settings</h1>
+            <p>Customize your eye tracking scrolling experience</p>
+        </header>
+
+        <main>
+            <section class="settings-section">
+                <h2>📊 Scrolling Settings</h2>
+
+                <div class="setting-group">
+                    <label for="scroll-speed">Scroll Speed</label>
+                    <div class="setting-control">
+                        <input type="range" id="scroll-speed" min="1" max="20" value="5">
+                        <span class="value-display" id="scroll-speed-value">5</span>
+                    </div>
+                    <p class="setting-description">
+                        Controls how fast the page scrolls when you look at the edges.
+                        Higher values = faster scrolling.
+                    </p>
+                </div>
+
+                <div class="setting-group">
+                    <label for="sensitivity">Eye Sensitivity</label>
+                    <div class="setting-control">
+                        <input type="range" id="sensitivity" min="1" max="15" value="7">
+                        <span class="value-display" id="sensitivity-value">7</span>
+                    </div>
+                    <p class="setting-description">
+                        How responsive the scrolling is to eye movement.
+                        Higher values = more sensitive (scrolls with smaller eye movements).
+                    </p>
+                </div>
+
+                <div class="setting-group">
+                    <label for="scroll-cooldown">Scroll Cooldown (ms)</label>
+                    <div class="setting-control">
+                        <input type="range" id="scroll-cooldown" min="50" max="500" step="25" value="100">
+                        <span class="value-display" id="scroll-cooldown-value">100</span>
+                    </div>
+                    <p class="setting-description">
+                        Minimum time between scroll actions to prevent jittery scrolling.
+                    </p>
+                </div>
+
+                <div class="setting-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="smooth-scroll" checked>
+                        Smooth Scrolling
+                    </label>
+                    <p class="setting-description">
+                        Enable smooth, animated scrolling instead of instant jumps.
+                    </p>
+                </div>
+            </section>
+
+            <section class="settings-section">
+                <h2>🎯 Scrolling Zones</h2>
+
+                <div class="setting-group">
+                    <label for="top-zone">Top Scroll Zone (%)</label>
+                    <div class="setting-control">
+                        <input type="range" id="top-zone" min="5" max="40" value="20">
+                        <span class="value-display" id="top-zone-value">20</span>
+                    </div>
+                    <p class="setting-description">
+                        Percentage of screen height from the top that triggers upward scrolling.
+                    </p>
+                </div>
+
+                <div class="setting-group">
+                    <label for="bottom-zone">Bottom Scroll Zone (%)</label>
+                    <div class="setting-control">
+                        <input type="range" id="bottom-zone" min="60" max="95" value="80">
+                        <span class="value-display" id="bottom-zone-value">80</span>
+                    </div>
+                    <p class="setting-description">
+                        Percentage of screen height from the top that triggers downward scrolling.
+                    </p>
+                </div>
+
+                <div class="setting-group">
+                    <label for="left-zone">Left Margin (%)</label>
+                    <div class="setting-control">
+                        <input type="range" id="left-zone" min="0" max="30" value="10">
+                        <span class="value-display" id="left-zone-value">10</span>
+                    </div>
+                    <p class="setting-description">
+                        Left margin to ignore for scrolling (prevents accidental scrolling near page edges).
+                    </p>
+                </div>
+
+                <div class="setting-group">
+                    <label for="right-zone">Right Margin (%)</label>
+                    <div class="setting-control">
+                        <input type="range" id="right-zone" min="70" max="100" value="90">
+                        <span class="value-display" id="right-zone-value">90</span>
+                    </div>
+                    <p class="setting-description">
+                        Right margin to ignore for scrolling (prevents accidental scrolling near page edges).
+                    </p>
+                </div>
+            </section>
+
+            <section class="settings-section">
+                <h2>🔧 Advanced Options</h2>
+
+                <div class="setting-group">
+                    <label for="tracker-type">Eye Tracker Type</label>
+                    <div class="setting-control">
+                        <select id="tracker-type">
+                            <option value="TFFacemesh">TensorFlow FaceMesh (Recommended)</option>
+                            <option value="clmtrackr">CLMTrackr (Legacy)</option>
+                        </select>
+                    </div>
+                    <p class="setting-description">
+                        Choose the computer vision model for eye tracking.
+                        TensorFlow FaceMesh is more accurate but requires better hardware.
+                    </p>
+                </div>
+
+                <div class="setting-group">
+                    <label for="gaze-smoothing">Gaze Smoothing</label>
+                    <div class="setting-control">
+                        <input type="range" id="gaze-smoothing" min="1" max="10" value="5">
+                        <span class="value-display" id="gaze-smoothing-value">5</span>
+                    </div>
+                    <p class="setting-description">
+                        How much to smooth eye gaze data to reduce jitter.
+                        Higher values = smoother but less responsive.
+                    </p>
+                </div>
+
+                <div class="setting-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="debug-mode">
+                        Debug Mode
+                    </label>
+                    <p class="setting-description">
+                        Show scrolling zones and gaze position for troubleshooting.
+                    </p>
+                </div>
+            </section>
+
+            <section class="settings-section">
+                <h2>💾 Data & Privacy</h2>
+
+                <div class="setting-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="save-calibration" checked>
+                        Save Calibration Data
+                    </label>
+                    <p class="setting-description">
+                        Remember your eye calibration between sessions for faster startup.
+                    </p>
+                </div>
+
+                <div class="setting-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="analytics-opt-in">
+                        Send Anonymous Usage Data
+                    </label>
+                    <p class="setting-description">
+                        Help improve EyeScroll by sending anonymous usage statistics.
+                        No personal data or eye tracking data is collected.
+                    </p>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <div class="button-group">
+                <button id="save-btn" class="primary-btn">💾 Save Settings</button>
+                <button id="reset-btn" class="secondary-btn">🔄 Reset to Defaults</button>
+                <button id="export-btn" class="secondary-btn">📤 Export Settings</button>
+                <button id="import-btn" class="secondary-btn">📥 Import Settings</button>
+            </div>
+
+            <div class="status-message" id="status-message"></div>
+
+            <p class="footer-info">
+                EyeScroll v1.0.0 •
+                <a href="#" id="help-link">Help & Documentation</a> •
+                <a href="#" id="feedback-link">Send Feedback</a>
+            </p>
+        </footer>
+    </div>
+
+    <script src="options.js"></script>
+</body>
+</html>

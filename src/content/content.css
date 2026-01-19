@@ -1,0 +1,89 @@
+/* EyeScroll Content Script Styles */
+
+/* Calibration overlay styles are injected dynamically in content.js */
+
+/* Optional: Add subtle visual feedback for scrolling zones during development */
+/* Uncomment these styles to see scrolling zones for debugging */
+
+/*
+.eyescroll-debug-zones {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+}
+
+.eyescroll-debug-zones .top-zone {
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 20%;
+    background: rgba(255, 0, 0, 0.1);
+    border: 2px dashed rgba(255, 0, 0, 0.5);
+}
+
+.eyescroll-debug-zones .bottom-zone {
+    position: absolute;
+    bottom: 0;
+    left: 10%;
+    right: 10%;
+    height: 20%;
+    background: rgba(0, 255, 0, 0.1);
+    border: 2px dashed rgba(0, 255, 0, 0.5);
+}
+
+.eyescroll-debug-zones .zone-label {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: rgba(0, 0, 0, 0.7);
+    font-weight: bold;
+    font-size: 14px;
+    background: rgba(255, 255, 255, 0.8);
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+*/
+
+/* Smooth scrolling improvements for better UX */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Prevent text selection during eye tracking */
+.eyescroll-active {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
+/* Optional: Add a subtle indicator when eye tracking is active */
+.eyescroll-indicator {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 8px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    z-index: 1000;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    display: none;
+}
+
+.eyescroll-indicator.active {
+    display: block;
+}
+
+.eyescroll-indicator::before {
+    content: "👁️";
+    margin-right: 6px;
+}
