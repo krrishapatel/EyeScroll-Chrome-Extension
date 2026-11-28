@@ -1,122 +1,51 @@
-# EyeScroll - Eye-Controlled Web Scrolling
+# EyeScroll
 
-A Chrome extension that enables hands-free web browsing through simulated eye movement tracking. Scroll web pages naturally using an enhanced eye tracking simulation.
+A Chrome extension (Manifest V3) for scrolling a page by where you look: look at the top of the screen to scroll up, the bottom to scroll down.
 
-## Features
+Right now the gaze input is simulated. `src/webgazer/webgazer.js` is a mock of the WebGazer API, so the extension generates gaze positions itself and never turns on the camera. The scrolling, zones and settings all work against that simulated input.
 
-- **Eye-Controlled Scrolling**: Scroll up/down by simulated gaze at different screen areas
-- **Customizable Zones**: Adjust scrolling trigger zones to match your preferences
-- **Smooth Scrolling**: Configurable smooth or instant scrolling
-- **Advanced Settings**: Fine-tune sensitivity, speed, and behavior
-- **Privacy-Focused**: No data collection, works offline
+## Install
 
-## Installation
+1. Clone this repo.
+2. Open `chrome://extensions/` and turn on Developer Mode.
+3. Click **Load unpacked** and select the repo folder.
 
-### Development Setup
+`test.html` is a long test page to try it on.
 
-1. **Clone or download** this repository
-2. **Open Chrome** and navigate to `chrome://extensions/`
-3. **Enable Developer Mode** (toggle in top right)
-4. **Click "Load unpacked"** and select the `eye-scroll-extension` folder
-5. **The extension should now appear** in your extensions list
+## Use
 
-### Production Build
+Click the EyeScroll icon in the toolbar, then **Start Eye Tracking**. The page scrolls up or down based on the simulated gaze position.
 
-For production deployment to Chrome Web Store:
+The popup has scroll speed (1-10), eye sensitivity (1-10), and smooth vs. instant scrolling. The options page adds:
 
-1. Remove development files and comments
-2. Generate proper extension icons (16x16, 32x32, 48x48, 128x128 PNG)
-3. Update manifest.json with production details
-4. Create ZIP package for Chrome Web Store upload
+- the size of the scroll zones, as a percentage of the screen
+- a scroll cooldown in ms
+- gaze smoothing to reduce jitter
+- the eye tracker model (TensorFlow FaceMesh or CLMTrackr), for when real tracking is hooked up
+- debug mode, which draws the scroll zones and logs the simulated gaze data to the console
 
-## How to Use
+Settings are saved with `chrome.storage`. Nothing is sent anywhere.
 
-1. **Click the EyeScroll icon** in your Chrome toolbar
-2. **Click "Start Eye Tracking"** to begin
-3. **The extension automatically simulates eye movements**
-4. **Page scrolls up/down** based on simulated gaze position
-5. **Look at top** area to scroll up, **bottom** area to scroll down
-
-## Configuration
-
-### Basic Settings (Popup)
-- **Scroll Speed**: How fast pages scroll (1-10)
-- **Eye Sensitivity**: How responsive to eye movement (1-10)
-- **Smooth Scrolling**: Enable/disable smooth animations
-
-### Advanced Settings (Options Page)
-- **Scrolling Zones**: Customize trigger areas (percentages)
-- **Scroll Cooldown**: Prevent rapid scrolling (ms)
-- **Eye Tracker Type**: Choose computer vision model
-- **Gaze Smoothing**: Reduce eye movement jitter
-- **Debug Mode**: Show visual scrolling zones
-
-## Technical Details
-
-### Architecture
+## Layout
 
 ```
-eye-scroll-extension/
-├── manifest.json          # Extension configuration
-├── src/
-│   ├── popup/            # Extension popup UI
-│   │   ├── popup.html
-│   │   ├── popup.css
-│   │   └── popup.js
-│   ├── options/          # Settings page
-│   │   ├── options.html
-│   │   ├── options.css
-│   │   └── options.js
-│   ├── content/          # Page injection scripts
-│   │   ├── content.js
-│   │   └── content.css
-│   ├── background/       # Background service
-│   │   └── background.js
-│   └── webgazer/         # Eye tracking library
-├── assets/               # Extension icons
-└── README.md
+manifest.json
+src/
+  popup/        # Toolbar popup
+  options/      # Settings page
+  content/      # Injected script that does the scrolling
+  background/   # Service worker
+  webgazer/     # Mock WebGazer
+assets/         # Icons (SVG)
+test.html
 ```
 
-### Technologies Used
+Permissions: `activeTab` to scroll the current tab, `storage` for settings, `scripting` to inject the content script.
 
-- **Chrome Extension APIs**: Manifest V3, content scripts, storage
-- **Vanilla JavaScript**: No external frameworks for lightweight performance
-- **WebGazer Simulation**: Enhanced eye tracking simulation
+## If it isn't working
 
-### Browser Permissions
+Make sure the extension is enabled, reload it from `chrome://extensions/`, and check the page console for errors. If scrolling is too jumpy or too slow, adjust sensitivity and the zone sizes.
 
-- `activeTab`: Access current tab for scrolling
-- `storage`: Save user settings
-- `scripting`: Inject content scripts for scrolling
-- `host_permissions`: All websites for universal scrolling
+## Before publishing
 
-## Privacy & Security
-
-- **No Camera Access**: Uses simulation, no camera required
-- **No Data Storage**: Settings stored locally only
-- **Open Source**: Code available for security review
-
-## Troubleshooting
-
-### Common Issues
-
-1. **"Extension not working"**
-   - Check if extension is enabled
-   - Reload the extension in chrome://extensions/
-   - Check browser console for errors
-
-2. **"Inaccurate scrolling"**
-   - Adjust sensitivity settings
-   - Check scrolling zone settings
-
-### Debug Mode
-
-Enable debug mode in settings to see:
-- Visual scrolling zones
-- Console logging of simulation data
-
----
-
-**Made for accessible web browsing**
-
-*Scroll with simulated eye movements*
+The Chrome Web Store needs PNG icons (16, 32, 48, 128), and the manifest description should be updated, since it currently says the extension uses computer vision.
