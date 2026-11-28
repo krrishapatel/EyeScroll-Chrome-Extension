@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "EyeScroll - Eye Tracking Web Scrolling",
   "version": "1.0.0",
-  "description": "Scroll web pages using eye movements with computer vision technology",
+  "description": "Scroll web pages by looking at different parts of the screen (simulated gaze)",
   "permissions": [
     "activeTab",
     "storage",
