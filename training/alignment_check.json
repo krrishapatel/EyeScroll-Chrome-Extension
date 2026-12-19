@@ -1,0 +1,24 @@
+{
+  "subject": "p00",
+  "samples": 3000,
+  "pixel_corr_by_span": {
+    "34": 0.9156281077439301,
+    "36": 0.9596422851610142,
+    "38": 0.9704871383804407,
+    "40": 0.946119051495548,
+    "42": 0.9043378170356275,
+    "44": 0.8601052186099468,
+    "46": 0.8190672416123258,
+    "50": 0.7496775985982884
+  },
+  "chosen_span_px": 38,
+  "cnn_error_official_patches_deg": 3.8542354106903076,
+  "cnn_error_browser_crops_span34_deg": 4.639804363250732,
+  "cnn_error_browser_crops_span36_deg": 4.085263729095459,
+  "cnn_error_browser_crops_span38_deg": 3.7713379859924316,
+  "cnn_error_browser_crops_span40_deg": 3.6900057792663574,
+  "cnn_error_browser_crops_span42_deg": 3.78226637840271,
+  "cnn_error_browser_crops_span44_deg": 3.901031970977783,
+  "cnn_error_browser_crops_span46_deg": 3.926149845123291,
+  "cnn_error_browser_crops_span50_deg": 3.8954803943634033
+}

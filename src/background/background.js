@@ -39,6 +39,13 @@ class EyeScrollBackground {
 
         // Handle messages from content scripts or popup
         chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+            // Messages for the offscreen document are not ours to answer.
+            if (request && request.target === 'offscreen') return false;
+            // Gaze samples arrive ~30 times a second: relay without logging.
+            if (request && request.action === 'gaze') {
+                gazeRelay.forward(request);
+                return false;
+            }
             console.log('📨 Background received message:', request, 'from:', sender);
             this.handleMessage(request, sender, sendResponse);
             return true; // Keep message channel open for async responses
@@ -86,6 +93,18 @@ class EyeScrollBackground {
         console.log('🎯 Background handling message:', request.action, 'from tab:', sender.tab?.id);
 
         switch (request.action) {
+            case 'startGazeTracking':
+                sendResponse(await gazeRelay.start());
+                break;
+
+            case 'stopGazeTracking':
+                sendResponse(await gazeRelay.stop());
+                break;
+
+            case 'getGazeStatus':
+                sendResponse({ tracking: await gazeRelay.hasOffscreen(), backend: gazeRelay.backend });
+                break;
+
             case 'ping':
                 console.log('🏓 BACKGROUND: Received ping from', sender.tab ? 'tab ' + sender.tab.id : 'popup/extension');
                 sendResponse({
@@ -278,6 +297,85 @@ class EyeScrollBackground {
         }
     }
 }
+
+// ---------------------------------------------------------------------------
+// Real gaze tracking. The camera runs in an offscreen document (MV3 service
+// workers cannot use getUserMedia). It sends screen-space gaze here and we
+// forward it to the content script of the active tab.
+const OFFSCREEN_URL = 'src/offscreen/offscreen.html';
+
+const gazeRelay = {
+    tracking: false,
+    backend: null,
+
+    async hasOffscreen() {
+        const contexts = await chrome.runtime.getContexts({
+            contextTypes: ['OFFSCREEN_DOCUMENT'],
+            documentUrls: [chrome.runtime.getURL(OFFSCREEN_URL)]
+        });
+        return contexts.length > 0;
+    },
+
+    async start() {
+        const { gazeCalibration } = await chrome.storage.local.get('gazeCalibration');
+        if (!gazeCalibration) {
+            chrome.tabs.create({ url: chrome.runtime.getURL('src/calibrate/calibrate.html') });
+            return { started: false, needsCalibration: true };
+        }
+        if (!(await this.hasOffscreen())) {
+            await chrome.offscreen.createDocument({
+                url: OFFSCREEN_URL,
+                reasons: ['USER_MEDIA'],
+                justification: 'Reads the webcam on-device to estimate where the user is looking.'
+            });
+        }
+        const { eyeScrollSettings } = await chrome.storage.sync.get('eyeScrollSettings');
+        const res = await chrome.runtime.sendMessage({
+            target: 'offscreen',
+            action: 'start',
+            gazeCalibration,
+            gazeSmoothing: eyeScrollSettings ? eyeScrollSettings.gazeSmoothing : undefined
+        });
+        if (!res || !res.ok) {
+            await this.stop();
+            if (res && /Permission|NotAllowed/i.test(res.error || '')) {
+                // Camera permission is granted to the extension from a visible page.
+                chrome.tabs.create({ url: chrome.runtime.getURL('src/calibrate/calibrate.html') });
+            }
+            return { started: false, error: res ? res.error : 'offscreen_no_response' };
+        }
+        this.tracking = true;
+        this.backend = res.backend;
+        this.broadcastState();
+        return { started: true, backend: res.backend };
+    },
+
+    async stop() {
+        this.tracking = false;
+        if (await this.hasOffscreen()) {
+            // Closing the document releases the camera.
+            await chrome.offscreen.closeDocument();
+        }
+        this.broadcastState();
+        return { stopped: true };
+    },
+
+    async broadcastState() {
+        const tabs = await chrome.tabs.query({});
+        tabs.forEach((tab) => chrome.tabs.sendMessage(tab.id, {
+            action: 'gazeTrackingState', tracking: this.tracking
+        }).catch(() => {}));
+    },
+
+    async forward(sample) {
+        // No `tracking` check: the service worker can restart while the
+        // offscreen document keeps running, and samples only come from there.
+        const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+        if (tab && tab.id !== undefined) {
+            chrome.tabs.sendMessage(tab.id, sample).catch(() => {});
+        }
+    }
+};
 
 // Initialize background script
 new EyeScrollBackground();

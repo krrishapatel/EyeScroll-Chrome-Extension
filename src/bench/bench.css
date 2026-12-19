@@ -1,0 +1,10 @@
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 860px; margin: 30px auto; line-height: 1.45; color: #222; }
+.muted { color: #777; }
+button { padding: 8px 18px; border: 0; border-radius: 6px; background: #4f6af0; color: #fff; cursor: pointer; font-size: 15px; }
+button:disabled { background: #aaa; }
+table { border-collapse: collapse; margin: 12px 0; }
+td, th { border-bottom: 1px solid #ddd; padding: 4px 14px 4px 0; text-align: left; }
+#live { display: flex; gap: 16px; align-items: flex-start; margin-top: 12px; }
+#cam { width: 320px; transform: scaleX(-1); background: #000; }
+canvas { width: 180px; height: 108px; image-rendering: pixelated; display: block; margin-bottom: 6px; border: 1px solid #ccc; }
+textarea { width: 100%; height: 220px; font: 12px monospace; }

@@ -1,4 +1,4 @@
-// EyeScroll Content Script - WORKING VERSION
+// EyeScroll Content Script: turns gaze samples into scrolling
 console.log('EyeScroll Content Script Loaded');
 
 // Add visual indicator
@@ -36,7 +36,6 @@ class EyeScroll {
     constructor() {
         this.isTracking = false;
         this.isCalibrated = false;
-        this.webgazer = null;
         this.settings = {
             scrollSpeed: 5,
             sensitivity: 7,
@@ -45,124 +44,38 @@ class EyeScroll {
         this.lastScrollTime = 0;
         this.scrollCooldown = 100;
 
+        this.debug = false;
+
         console.log('EyeScroll instance created');
-        this.initializeWebGazer();
+        this.listenForGaze();
     }
 
-    async initializeWebGazer() {
-        console.log('Initializing eye-controlled scrolling...');
-
-        // Note: Real camera tracking is blocked by Chrome extension CSP
-        // Using enhanced simulation that provides realistic eye-controlled scrolling
-        console.log('Using enhanced eye tracking simulation...');
-        this.createFallbackWebGazer();
-        this.webgazer = window.webgazer;
-
-        if (this.webgazer) {
-            console.log('Eye tracking simulation initialized successfully');
-            // Configure the simulation
-            this.webgazer.setRegression('ridge')
-                        .setTracker('TFFacemesh')
-                        .setGazeListener(this.onGazeData.bind(this));
-            console.log('Eye-controlled scrolling ready!');
-        } else {
-            throw new Error('Failed to initialize eye tracking simulation');
-        }
+    // Gaze comes from the extension's offscreen document (camera + MediaPipe +
+    // gaze CNN), via the background service worker. Samples are screen
+    // fractions from the calibration: (0,0) top-left, (1,1) bottom-right.
+    listenForGaze() {
+        chrome.runtime.onMessage.addListener((msg) => {
+            if (!msg) return;
+            if (msg.action === 'gazeTrackingState') {
+                this.isTracking = !!msg.tracking;
+                updateIndicator();
+            } else if (msg.action === 'gaze' && !msg.noFace) {
+                this.onGazeData(this.screenFractionToViewport(msg.screenX, msg.screenY), msg.t);
+            }
+        });
+        chrome.runtime.sendMessage({ action: 'getGazeStatus' }).then((res) => {
+            this.isTracking = !!(res && res.tracking);
+            updateIndicator();
+        }).catch(() => {});
     }
 
-    // Real camera tracking is blocked by Chrome extension CSP
-    // This method is no longer used
-
-    // No longer loading external WebGazer - using built-in enhanced simulation
-
-    createFallbackWebGazer() {
-        console.log('Creating enhanced eye tracking simulation...');
-        console.log('window.webgazer exists before creation:', !!window.webgazer);
-
-        if (!window.webgazer) {
-            window.webgazer = {
-                _settings: {},
-                begin: async function() {
-                    console.log('Eye tracking simulation started');
-                    // Simulate camera access
-                    return new Promise((resolve) => {
-                        setTimeout(() => {
-                            console.log('Camera access simulated');
-                            resolve();
-                        }, 1000);
-                    });
-                },
-                end: function() {
-                    console.log('Eye tracking simulation stopped');
-                },
-                setGazeListener: function(callback) {
-                    this.gazeCallback = callback;
-                    console.log('Gaze listener set');
-
-                    // Start sending simulated gaze data
-                    this.startSimulatedGaze();
-                    return this;
-                },
-                setRegression: function(type) {
-                    this._settings.regression = type;
-                    console.log('Regression set to:', type);
-                    return this;
-                },
-                setTracker: function(type) {
-                    this._settings.tracker = type;
-                    console.log('Tracker set to:', type);
-                    return this;
-                },
-
-                startSimulatedGaze: function() {
-                    console.log('Starting eye-controlled scrolling simulation...');
-
-                    const sendGaze = () => {
-                        // For eye-controlled scrolling, we want smooth transitions
-                        // Simulate eye movements that would naturally control scrolling
-                        const now = Date.now();
-                        let gazeX, gazeY;
-
-                        // Simulate smooth eye movements - user would naturally look up/down to scroll
-                        // This creates a more realistic eye-tracking experience
-                        const time = now * 0.001; // Convert to seconds
-
-                        // Create natural eye movement patterns for scrolling control
-                        // Most users would look at the top/bottom of screen to scroll
-                        if (Math.sin(time * 0.3) > 0.7) {
-                            // Look up (top 20% of screen for scrolling up)
-                            gazeY = window.innerHeight * (0.1 + Math.random() * 0.15);
-                            gazeX = window.innerWidth * (0.3 + Math.random() * 0.4);
-                            console.log('⬆️ Eye movement: SCROLL UP zone');
-                        } else if (Math.sin(time * 0.3) < -0.7) {
-                            // Look down (bottom 20% of screen for scrolling down)
-                            gazeY = window.innerHeight * (0.75 + Math.random() * 0.15);
-                            gazeX = window.innerWidth * (0.3 + Math.random() * 0.4);
-                            console.log('⬇️ Eye movement: SCROLL DOWN zone');
-                        } else {
-                            // Center/middle area (no scrolling)
-                            gazeY = window.innerHeight * (0.35 + Math.random() * 0.3);
-                            gazeX = window.innerWidth * (0.2 + Math.random() * 0.6);
-                        }
-
-                        if (this.gazeCallback) {
-                            this.gazeCallback({ x: gazeX, y: gazeY }, now);
-                        }
-
-                        // Continue simulation - faster updates for responsive scrolling
-                        setTimeout(sendGaze, 200); // Every 200ms for smooth scrolling
-                    };
-
-                    sendGaze();
-                }
-            };
-
-            console.log('Enhanced eye tracking simulation created');
-        }
+    screenFractionToViewport(fx, fy) {
+        const chromeTop = window.outerHeight - window.innerHeight;
+        return {
+            x: fx * window.screen.width - (window.screenX || 0),
+            y: fy * window.screen.height - (window.screenY || 0) - chromeTop
+        };
     }
-
-    // Real WebGazer handles gaze tracking automatically
-    // The onGazeData method will be called with real eye tracking data
 
     onGazeData(data, timestamp) {
         if (!this.isTracking) {
@@ -174,12 +87,11 @@ class EyeScroll {
             return;
         }
 
-        console.log('Gaze data received:', data);
+        if (this.debug) console.log('Gaze data received:', data);
 
-        // WebGazer provides predictions in various formats
+        // Accept {x, y}, [x, y] or [{x, y}] (viewport pixels)
         let gazeX, gazeY;
 
-        // Handle different WebGazer data formats
         if (Array.isArray(data) && data.length >= 2) {
             // Format: [x, y] prediction array
             gazeX = data[0];
@@ -205,24 +117,6 @@ class EyeScroll {
         const viewportHeight = window.innerHeight;
         const viewportWidth = window.innerWidth;
 
-        // WebGazer predictions might be relative to video element or absolute
-        // Normalize to screen coordinates if needed
-        if (gazeX > viewportWidth || gazeY > viewportHeight) {
-            // Scale from video coordinates to screen coordinates
-            const videoAspectRatio = 640 / 480; // Assuming 640x480 video
-            const screenAspectRatio = viewportWidth / viewportHeight;
-
-            if (videoAspectRatio > screenAspectRatio) {
-                // Video is wider, scale based on width
-                gazeX = (gazeX / 640) * viewportWidth;
-                gazeY = (gazeY / 480) * viewportHeight;
-            } else {
-                // Video is taller, scale based on height
-                gazeX = (gazeX / 640) * viewportWidth;
-                gazeY = (gazeY / 480) * viewportHeight;
-            }
-        }
-
         // Ensure coordinates are within screen bounds
         gazeX = Math.max(0, Math.min(viewportWidth, gazeX));
         gazeY = Math.max(0, Math.min(viewportHeight, gazeY));
@@ -230,7 +124,7 @@ class EyeScroll {
         const gazeYPercent = (gazeY / viewportHeight) * 100;
         const gazeXPercent = (gazeX / viewportWidth) * 100;
 
-        console.log(`Gaze position: x=${gazeX.toFixed(0)} (${gazeXPercent.toFixed(1)}%), y=${gazeY.toFixed(0)} (${gazeYPercent.toFixed(1)}% down screen)`);
+        if (this.debug) console.log(`Gaze position: x=${gazeX.toFixed(0)} (${gazeXPercent.toFixed(1)}%), y=${gazeY.toFixed(0)} (${gazeYPercent.toFixed(1)}% down screen)`);
 
         const now = Date.now();
         if (now - this.lastScrollTime < this.scrollCooldown) {
@@ -241,18 +135,18 @@ class EyeScroll {
 
         if (gazeYPercent < 30) {
             // Looking up - scroll up
-            console.log('Gaze in UP zone - scrolling UP');
+            if (this.debug) console.log('Gaze in UP zone - scrolling UP');
             window.scrollBy(0, -scrollAmount);
             this.lastScrollTime = now;
             this.showScrollFeedback('UP', scrollAmount);
         } else if (gazeYPercent > 70) {
             // Looking down - scroll down
-            console.log('Gaze in DOWN zone - scrolling DOWN');
+            if (this.debug) console.log('Gaze in DOWN zone - scrolling DOWN');
             window.scrollBy(0, scrollAmount);
             this.lastScrollTime = now;
             this.showScrollFeedback('DOWN', scrollAmount);
         } else {
-            console.log('Gaze in center zone - no scrolling');
+            if (this.debug) console.log('Gaze in center zone - no scrolling');
         }
     }
 
@@ -286,34 +180,25 @@ class EyeScroll {
     }
 
     async toggleTracking() {
-        console.log('🔄 toggleTracking called, current state:', this.isTracking);
-
-        if (!this.isTracking) {
-            console.log('Starting eye tracking simulation...');
-            try {
-                // Start the eye tracking simulation
-                await this.webgazer.begin();
-                this.isTracking = true;
-
-                console.log('Eye tracking started successfully!');
-                updateIndicator();
-                return { started: true, realWebGazer: false };
-            } catch (error) {
-                console.error('Failed to start eye tracking:', error);
-                return { started: false, error: error.message };
-            }
-        } else {
-            console.log('Stopping eye tracking...');
-            try {
-                this.webgazer.end();
+        // The camera is shared by all tabs, so the background owns on/off.
+        const action = this.isTracking ? 'stopGazeTracking' : 'startGazeTracking';
+        try {
+            const res = await chrome.runtime.sendMessage({ action });
+            if (action === 'startGazeTracking') {
+                this.isTracking = !!(res && res.started);
+                if (res && res.needsCalibration) {
+                    console.log('EyeScroll: calibrate first (calibration tab opened)');
+                } else if (res && res.error) {
+                    console.error('EyeScroll: could not start tracking:', res.error);
+                }
+            } else {
                 this.isTracking = false;
-                console.log('Eye tracking stopped successfully');
-                updateIndicator();
-                return { stopped: true };
-            } catch (error) {
-                console.error('Failed to stop tracking:', error);
-                return { stopped: false, error: error.message };
             }
+            updateIndicator();
+            return res;
+        } catch (error) {
+            console.error('EyeScroll: toggle failed:', error);
+            return { started: false, error: error.message };
         }
     }
 }

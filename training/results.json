@@ -1,0 +1,200 @@
+{
+  "protocol": "MPIIGaze evaluation subset, leave-one-subject-out, mean angular error (deg)",
+  "folds": 15,
+  "epochs": 8,
+  "device": "mps",
+  "loso_seconds": 3791.3,
+  "summary": {
+    "mean_gaze": {
+      "mean_deg": 9.214387194315593,
+      "std_over_subjects_deg": 0.6705838646710248
+    },
+    "head_pose_ridge": {
+      "mean_deg": 9.125676516204067,
+      "std_over_subjects_deg": 0.7178210757870246
+    },
+    "pixel_ridge": {
+      "mean_deg": 7.014517219075892,
+      "std_over_subjects_deg": 0.811188201195599
+    },
+    "cnn": {
+      "mean_deg": 5.651991573969523,
+      "std_over_subjects_deg": 0.8638235696680152
+    }
+  },
+  "per_subject": [
+    {
+      "subject": "p00",
+      "n_test": 3000,
+      "mean_gaze": 8.429210662841797,
+      "head_pose_ridge": 8.249379703742093,
+      "pixel_ridge": 5.309623590720486,
+      "cnn": 3.8542354106903076,
+      "ridge_alpha_pose": 0.1,
+      "ridge_alpha_pixels": 10000.0,
+      "cnn_train_seconds": 192.6
+    },
+    {
+      "subject": "p01",
+      "n_test": 3000,
+      "mean_gaze": 8.62539291381836,
+      "head_pose_ridge": 8.530141043757279,
+      "pixel_ridge": 7.552254688793984,
+      "cnn": 4.913105487823486,
+      "ridge_alpha_pose": 0.1,
+      "ridge_alpha_pixels": 10000.0,
+      "cnn_train_seconds": 179.0
+    },
+    {
+      "subject": "p02",
+      "n_test": 3000,
+      "mean_gaze": 9.002399444580078,
+      "head_pose_ridge": 8.966488517763718,
+      "pixel_ridge": 6.219550731878898,
+      "cnn": 5.0151872634887695,
+      "ridge_alpha_pose": 0.1,
+      "ridge_alpha_pixels": 10000.0,
+      "cnn_train_seconds": 206.7
+    },
+    {
+      "subject": "p03",
+      "n_test": 3000,
+      "mean_gaze": 9.602317810058594,
+      "head_pose_ridge": 9.541263276382995,
+      "pixel_ridge": 7.752063986004929,
+      "cnn": 5.921850204467773,
+      "ridge_alpha_pose": 0.1,
+      "ridge_alpha_pixels": 10000.0,
+      "cnn_train_seconds": 326.3
+    },
+    {
+      "subject": "p04",
+      "n_test": 3000,
+      "mean_gaze": 8.970775604248047,
+      "head_pose_ridge": 8.618379586136298,
+      "pixel_ridge": 5.950866637130634,
+      "cnn": 6.538784980773926,
+      "ridge_alpha_pose": 0.1,
+      "ridge_alpha_pixels": 10000.0,
+      "cnn_train_seconds": 160.0
+    },
+    {
+      "subject": "p05",
+      "n_test": 3000,
+      "mean_gaze": 9.72506332397461,
+      "head_pose_ridge": 9.919821177573926,
+      "pixel_ridge": 7.535093340907645,
+      "cnn": 6.809650897979736,
+      "ridge_alpha_pose": 0.1,
+      "ridge_alpha_pixels": 10000.0,
+      "cnn_train_seconds": 182.1
+    },
+    {
+      "subject": "p06",
+      "n_test": 3000,
+      "mean_gaze": 10.344965934753418,
+      "head_pose_ridge": 10.247646982885463,
+      "pixel_ridge": 7.561213083185584,
+      "cnn": 5.660617828369141,
+      "ridge_alpha_pose": 0.1,
+      "ridge_alpha_pixels": 10000.0,
+      "cnn_train_seconds": 186.2
+    },
+    {
+      "subject": "p07",
+      "n_test": 3000,
+      "mean_gaze": 9.493630409240723,
+      "head_pose_ridge": 9.45547837930488,
+      "pixel_ridge": 7.062676959692172,
+      "cnn": 6.667742729187012,
+      "ridge_alpha_pose": 0.1,
+      "ridge_alpha_pixels": 100000.0,
+      "cnn_train_seconds": 206.4
+    },
+    {
+      "subject": "p08",
+      "n_test": 3000,
+      "mean_gaze": 9.613943099975586,
+      "head_pose_ridge": 9.649754362944309,
+      "pixel_ridge": 7.900104346512897,
+      "cnn": 6.199528694152832,
+      "ridge_alpha_pose": 0.1,
+      "ridge_alpha_pixels": 10000.0,
+      "cnn_train_seconds": 306.0
+    },
+    {
+      "subject": "p09",
+      "n_test": 3000,
+      "mean_gaze": 8.96728801727295,
+      "head_pose_ridge": 8.992930860549324,
+      "pixel_ridge": 8.352931946633579,
+      "cnn": 6.5232720375061035,
+      "ridge_alpha_pose": 0.1,
+      "ridge_alpha_pixels": 10000.0,
+      "cnn_train_seconds": 336.9
+    },
+    {
+      "subject": "p10",
+      "n_test": 3000,
+      "mean_gaze": 8.660243034362793,
+      "head_pose_ridge": 8.309386749065734,
+      "pixel_ridge": 6.455985033541743,
+      "cnn": 5.110380172729492,
+      "ridge_alpha_pose": 0.1,
+      "ridge_alpha_pixels": 10000.0,
+      "cnn_train_seconds": 279.1
+    },
+    {
+      "subject": "p11",
+      "n_test": 3000,
+      "mean_gaze": 8.430543899536133,
+      "head_pose_ridge": 8.722554952362806,
+      "pixel_ridge": 6.359358216539394,
+      "cnn": 4.320788860321045,
+      "ridge_alpha_pose": 100,
+      "ridge_alpha_pixels": 10000.0,
+      "cnn_train_seconds": 288.5
+    },
+    {
+      "subject": "p12",
+      "n_test": 3000,
+      "mean_gaze": 8.602575302124023,
+      "head_pose_ridge": 8.66484291998387,
+      "pixel_ridge": 6.943974991671205,
+      "cnn": 5.349698066711426,
+      "ridge_alpha_pose": 0.1,
+      "ridge_alpha_pixels": 10000.0,
+      "cnn_train_seconds": 286.3
+    },
+    {
+      "subject": "p13",
+      "n_test": 3000,
+      "mean_gaze": 9.000772476196289,
+      "head_pose_ridge": 8.38467555007267,
+      "pixel_ridge": 7.603332686135769,
+      "cnn": 6.387868404388428,
+      "ridge_alpha_pose": 0.1,
+      "ridge_alpha_pixels": 10000.0,
+      "cnn_train_seconds": 282.5
+    },
+    {
+      "subject": "p14",
+      "n_test": 3000,
+      "mean_gaze": 10.746685981750488,
+      "head_pose_ridge": 10.632403680535644,
+      "pixel_ridge": 6.658728046789444,
+      "cnn": 5.507162570953369,
+      "ridge_alpha_pose": 0.1,
+      "ridge_alpha_pixels": 10000.0,
+      "cnn_train_seconds": 264.4
+    }
+  ],
+  "final_model": {
+    "trained_on": "all 15 subjects (no held-out score; use the LOSO mean above)",
+    "train_seconds": 291.4,
+    "params": 245454,
+    "onnx_path": "models/gaze_cnn.onnx",
+    "onnx_bytes": 983974,
+    "onnx_vs_torch_max_abs_diff_rad": 1.043081283569336e-07
+  }
+}

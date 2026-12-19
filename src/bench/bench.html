@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>EyeScroll benchmark</title>
+  <link rel="stylesheet" href="bench.css">
+</head>
+<body>
+  <h1>EyeScroll benchmark</h1>
+  <p class="muted">Everything runs locally in this tab. Close other heavy tabs for stable numbers.</p>
+
+  <h2>1. Gaze CNN only (no camera)</h2>
+  <p>Runs the ONNX model on two random 60x36 eye crops (one frame) 300 times after 30 warm-up runs, on each ONNX Runtime Web backend.</p>
+  <button id="run-model">Run model benchmark</button>
+  <table id="model-results"></table>
+
+  <h2>2. Full pipeline with the camera</h2>
+  <p>Camera frame -> MediaPipe Face Landmarker -> eye alignment + crops -> gaze CNN, as fast as it can go for 300 frames. Look at the screen while it runs.</p>
+  <button id="run-pipeline">Run pipeline benchmark</button>
+  <div id="live">
+    <video id="cam" muted playsinline></video>
+    <div>
+      <canvas id="eye0" width="60" height="36"></canvas>
+      <canvas id="eye1" width="60" height="36"></canvas>
+      <div id="gaze"></div>
+    </div>
+  </div>
+  <table id="pipeline-results"></table>
+
+  <h2>Results (copy into the README)</h2>
+  <textarea id="json" readonly></textarea>
+  <script type="module" src="bench.js"></script>
+</body>
+</html>

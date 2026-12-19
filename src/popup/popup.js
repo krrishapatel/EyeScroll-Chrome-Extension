@@ -17,15 +17,20 @@ async function toggleEyeTracking() {
         // Use direct script execution to toggle tracking
         const result = await chrome.scripting.executeScript({
             target: { tabId: tab.id },
-            function: () => {
+            function: async () => {
                 console.log('🔍 Checking for EyeScroll instance...');
                 console.log('window.eyeScrollInstance exists:', !!window.eyeScrollInstance);
 
                 if (window.eyeScrollInstance) {
                     console.log('✅ Found EyeScroll instance, calling toggleTracking...');
-                    const result = window.eyeScrollInstance.toggleTracking();
+                    const result = await window.eyeScrollInstance.toggleTracking();
                     console.log('✅ Tracking toggled via direct execution, result:', result);
-                    return { success: true, wasTracking: window.eyeScrollInstance.isTracking };
+                    return {
+                        success: !(result && result.error),
+                        wasTracking: window.eyeScrollInstance.isTracking,
+                        needsCalibration: !!(result && result.needsCalibration),
+                        error: result && result.error
+                    };
                 } else {
                     console.log('❌ EyeScroll instance not found');
                     console.log('Available global variables:', Object.keys(window).filter(key => key.includes('eyeScroll') || key.includes('EyeScroll')));
@@ -38,7 +43,9 @@ async function toggleEyeTracking() {
 
         if (result && result[0] && result[0].result) {
             const toggleResult = result[0].result;
-            if (toggleResult.success) {
+            if (toggleResult.needsCalibration) {
+                updateStatus('Calibrate first: a calibration tab just opened.', 'info');
+            } else if (toggleResult.success) {
                 const action = toggleResult.wasTracking ? 'STARTED' : 'STOPPED';
                 updateStatus(`Eye tracking ${action.toLowerCase()} successfully!`, 'success');
                 updateToggleButton();
@@ -69,7 +76,6 @@ function updateToggleButton() {
                     if (window.eyeScrollInstance) {
                         return {
                             isTracking: window.eyeScrollInstance.isTracking,
-                            hasWebGazer: !!window.webgazer
                         };
                     }
                     return null;
@@ -101,8 +107,17 @@ function openSettings() {
 }
 
 // Initialize
+function openExtensionPage(path) {
+    chrome.tabs.create({ url: chrome.runtime.getURL(path) });
+    window.close();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     toggleBtn.addEventListener('click', toggleEyeTracking);
+    // Inline onclick handlers are blocked by the extension CSP, so wire them here.
+    document.getElementById('settings-btn').addEventListener('click', openSettings);
+    document.getElementById('calibrate-btn').addEventListener('click', () => openExtensionPage('src/calibrate/calibrate.html'));
+    document.getElementById('bench-btn').addEventListener('click', () => openExtensionPage('src/bench/bench.html'));
     updateStatus('EyeScroll ready! Click "Start Eye Tracking" to begin eye-controlled scrolling.', 'info');
     updateToggleButton();
 });

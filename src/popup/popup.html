@@ -55,17 +55,19 @@
     </div>
 
     <button id="toggle-btn" class="start-btn">Start Eye Tracking</button>
-    <button class="settings-btn" onclick="openSettings()">Settings</button>
+    <button id="settings-btn" class="settings-btn">Settings</button>
+    <button id="calibrate-btn" class="settings-btn">Calibrate</button>
+    <button id="bench-btn" class="settings-btn">Benchmark</button>
 
     <div class="instructions">
         <strong>Eye-Controlled Scrolling:</strong><br>
-        1. Click "Start Eye Tracking"<br>
-        2. Look at top 30% of screen to scroll up<br>
-        3. Look at bottom 30% of screen to scroll down<br>
-        4. Look at center to stop scrolling<br>
-        5. Realistic eye movement simulation<br>
+        1. Click "Calibrate" once (follow 9 dots)<br>
+        2. Click "Start Eye Tracking" (turns the camera on)<br>
+        3. Look at top 30% of the window to scroll up<br>
+        4. Look at bottom 30% to scroll down<br>
+        5. Look at the middle to stop<br>
         <br>
-        <em>Note: Real camera tracking requires special permissions</em>
+        <em>Camera frames are processed on this device and never sent anywhere.</em>
     </div>
 
     <script src="popup.js"></script>

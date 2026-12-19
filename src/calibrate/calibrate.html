@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>EyeScroll calibration</title>
+  <link rel="stylesheet" href="calibrate.css">
+</head>
+<body>
+  <div id="intro" class="panel">
+    <h1>EyeScroll calibration</h1>
+    <p>This maps where your eyes point to positions on this screen. It takes about 30 seconds.</p>
+    <ol>
+      <li>Sit how you normally sit at this screen, with your face lit from the front.</li>
+      <li>Click <b>Start</b>. Chrome asks for camera access the first time. The page goes full screen.</li>
+      <li>Look at each dot until it moves (9 dots), keeping your head still.</li>
+      <li>Then 6 more dots check the result. Nothing is saved until this finishes.</li>
+    </ol>
+    <p class="muted">Camera frames are processed on this computer by the extension and are never uploaded or stored.</p>
+    <button id="start">Start</button>
+    <p id="intro-status" class="muted"></p>
+  </div>
+
+  <div id="stage" hidden>
+    <video id="cam" muted playsinline></video>
+    <div id="dot"></div>
+    <div id="hint"></div>
+  </div>
+
+  <div id="done" class="panel" hidden>
+    <h1>Calibration saved</h1>
+    <table id="results"></table>
+    <p class="muted">These numbers are measured on the 6 check dots, which were not used to fit the calibration.</p>
+    <textarea id="json" readonly></textarea>
+    <p>You can close this tab and click <b>Start Eye Tracking</b> in the EyeScroll popup. Re-run calibration if you move the laptop or change how you sit.</p>
+    <button id="again">Calibrate again</button>
+  </div>
+  <script type="module" src="calibrate.js"></script>
+</body>
+</html>

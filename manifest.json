@@ -2,15 +2,15 @@
   "manifest_version": 3,
   "name": "EyeScroll - Eye Tracking Web Scrolling",
   "version": "1.0.0",
-  "description": "Scroll web pages by looking at different parts of the screen (simulated gaze)",
+  "description": "Scroll web pages by looking at the top or bottom of the screen. On-device gaze estimation from your webcam.",
   "permissions": [
     "activeTab",
     "storage",
-    "scripting"
+    "scripting",
+    "offscreen"
   ],
   "content_security_policy": {
-    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';",
-    "content_scripts": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
   },
   "action": {
     "default_popup": "src/popup/popup.html",
@@ -25,16 +25,16 @@
   "options_page": "src/options/options.html",
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
-      "js": ["src/content/content.js"],
-      "css": ["src/content/content.css"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "src/content/content.js"
+      ],
+      "css": [
+        "src/content/content.css"
+      ],
       "run_at": "document_end"
-    }
-  ],
-  "web_accessible_resources": [
-    {
-      "resources": ["src/webgazer/webgazer.js"],
-      "matches": ["<all_urls>"]
     }
   ],
   "background": {

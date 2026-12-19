@@ -1,0 +1,13 @@
+.venv/
+node_modules/
+training/data/
+training/cache/
+training/download.log
+__pycache__/
+*.zip
+dist/
+.cache/
+training/gaze_cnn.pt
+training/train.log
+training/download2.log
+training/alignment_check.png

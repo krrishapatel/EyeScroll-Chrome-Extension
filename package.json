@@ -1,33 +1,37 @@
 {
   "name": "eyescroll-extension",
   "version": "1.0.0",
-  "description": "Eye tracking web scrolling Chrome extension",
+  "description": "Chrome extension: scroll by looking at the top or bottom of the screen, with on-device gaze estimation (MediaPipe + a small CNN in ONNX Runtime Web)",
   "main": "src/background/background.js",
   "scripts": {
-    "build": "echo 'Building EyeScroll extension...'",
-    "lint": "echo 'Linting EyeScroll extension...'",
-    "test": "echo 'Testing EyeScroll extension...'",
-    "package": "zip -r eyescroll-extension.zip . -x '*.git*' 'node_modules/*' '*.md'"
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/test-geometry.mjs",
+    "bench:node": "node scripts/bench-node.mjs",
+    "package": "npm run build && cd dist && zip -r ../eyescroll-extension.zip . -x '*.DS_Store'"
   },
   "keywords": [
     "chrome-extension",
     "eye-tracking",
+    "gaze-estimation",
     "accessibility",
-    "web-navigation",
-    "computer-vision"
+    "computer-vision",
+    "onnx"
   ],
   "author": "EyeScroll Team",
   "license": "MIT",
+  "devDependencies": {
+    "onnxruntime-node": "1.31.1"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "type": "module",
+  "dependencies": {
+    "@mediapipe/tasks-vision": "1.5.0",
+    "onnxruntime-web": "1.31.1"
+  },
   "repository": {
     "type": "git",
-    "url": "https://github.com/your-username/eyescroll-extension.git"
-  },
-  "bugs": {
-    "url": "https://github.com/your-username/eyescroll-extension/issues"
-  },
-  "homepage": "https://github.com/your-username/eyescroll-extension#readme",
-  "devDependencies": {},
-  "engines": {
-    "node": ">=14.0.0"
+    "url": "https://github.com/krrishapatel/EyeScroll-Chrome-Extension.git"
   }
 }
