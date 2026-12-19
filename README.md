@@ -45,6 +45,8 @@ The camera is on only while tracking is on. Stopping tracking closes the offscre
 | Ridge regression on pixels (18x30) + head pose | 7.01 ± 0.81 |
 | **CNN (this extension)** | **5.65 ± 0.86** |
 
+![Gaze error for each held-out person](docs/results.png)
+
 The CNN beats the pixel baseline on 14 of the 15 people (the exception is p04: 6.54 vs 5.95). Its per-person error ranges from 3.85 to 6.81 degrees. Ridge strength was picked on a training person, never the test person. Per-person numbers are in `training/results.json`.
 
 For context, the MPIIGaze paper reports 6.3 degrees for its CNN under the same leave-one-person-out protocol. That number comes from the paper, not from my runs, so treat it as a rough reference.
