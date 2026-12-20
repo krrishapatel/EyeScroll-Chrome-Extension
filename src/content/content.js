@@ -43,6 +43,7 @@ class EyeScroll {
             pauseWhenNoFace: true
         };
         this.facePresence = new EyeScrollLogic.FacePresence();
+        this.smoother = new EyeScrollLogic.GazeSmoother();
         this.pausedNoFace = false;
         this.lastScrollTime = 0;
         this.scrollCooldown = 100;
@@ -80,6 +81,7 @@ class EyeScroll {
         if (paused === this.pausedNoFace) return;
         this.pausedNoFace = paused;
         if (!paused) this.facePresence.reset();
+        this.smoother.reset();
         updateIndicator();
     }
 
@@ -92,6 +94,7 @@ class EyeScroll {
             if (msg.action === 'gazeTrackingState') {
                 this.isTracking = !!msg.tracking;
                 if (!this.isTracking) this.setPausedNoFace(false);
+                this.smoother.reset();
                 updateIndicator();
             } else if (msg.action === 'updateSettings') {
                 this.applySettings(msg.settings);
@@ -163,25 +166,22 @@ class EyeScroll {
 
         if (this.debug) console.log(`Gaze position: x=${gazeX.toFixed(0)} (${gazeXPercent.toFixed(1)}%), y=${gazeY.toFixed(0)} (${gazeYPercent.toFixed(1)}% down screen)`);
 
+        // Smooth every sample, even ones that land inside the cooldown.
+        const smoothedY = this.smoother.update(gazeY / viewportHeight);
+
         const now = Date.now();
         if (now - this.lastScrollTime < this.scrollCooldown) {
             return;
         }
 
-        const scrollAmount = this.settings.scrollSpeed * 15; // Moderate for tracking
+        const maxScroll = this.settings.scrollSpeed * 15; // Moderate for tracking
+        const step = EyeScrollLogic.scrollStep(smoothedY, maxScroll);
 
-        if (gazeYPercent < 30) {
-            // Looking up - scroll up
-            if (this.debug) console.log('Gaze in UP zone - scrolling UP');
-            window.scrollBy(0, -scrollAmount);
+        if (step !== 0) {
+            if (this.debug) console.log(`Gaze ${(smoothedY * 100).toFixed(1)}% - scrolling ${step}px`);
+            window.scrollBy(0, step);
             this.lastScrollTime = now;
-            this.showScrollFeedback('UP', scrollAmount);
-        } else if (gazeYPercent > 70) {
-            // Looking down - scroll down
-            if (this.debug) console.log('Gaze in DOWN zone - scrolling DOWN');
-            window.scrollBy(0, scrollAmount);
-            this.lastScrollTime = now;
-            this.showScrollFeedback('DOWN', scrollAmount);
+            this.showScrollFeedback(step < 0 ? 'UP' : 'DOWN', Math.abs(step));
         } else {
             if (this.debug) console.log('Gaze in center zone - no scrolling');
         }

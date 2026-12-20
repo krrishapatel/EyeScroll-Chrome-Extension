@@ -37,5 +37,43 @@
     }
   }
 
-  globalThis.EyeScrollLogic = { FacePresence, PAUSE_AFTER_MS, RESUME_AFTER_MS };
+  // Scroll smoothing. All distances are fractions of the viewport height.
+  //   alpha:    EMA weight on each new gaze sample (lower = smoother, slower)
+  //   deadBand: gaze moves smaller than this from the smoothed value are ignored
+  //   ramp:     scroll speed grows from 0 at a zone edge to full speed this far
+  //             past it, so hovering right at the edge barely scrolls
+  //   minStepPx: steps smaller than this are dropped
+  const SMOOTHING = { alpha: 0.35, deadBand: 0.03, ramp: 0.15, minStepPx: 2 };
+  const ZONES = { up: 0.30, down: 0.70 };
+
+  class GazeSmoother {
+    constructor({ alpha = SMOOTHING.alpha, deadBand = SMOOTHING.deadBand } = {}) {
+      this.alpha = alpha;
+      this.deadBand = deadBand;
+      this.value = null;
+    }
+
+    reset() { this.value = null; }
+
+    /** Feed one gaze sample (viewport fraction); returns the smoothed value. */
+    update(y) {
+      if (this.value === null) this.value = y;
+      else if (Math.abs(y - this.value) >= this.deadBand) this.value += this.alpha * (y - this.value);
+      return this.value;
+    }
+  }
+
+  /** Signed scroll step in px for a smoothed gaze y (0 = top, 1 = bottom). */
+  function scrollStep(y, maxPx, { up = ZONES.up, down = ZONES.down, ramp = SMOOTHING.ramp, minStepPx = SMOOTHING.minStepPx } = {}) {
+    let depth = 0;
+    if (y < up) depth = -(up - y);
+    else if (y > down) depth = y - down;
+    const step = Math.round(maxPx * Math.max(-1, Math.min(1, depth / ramp)));
+    return Math.abs(step) < minStepPx ? 0 : step;
+  }
+
+  globalThis.EyeScrollLogic = {
+    FacePresence, PAUSE_AFTER_MS, RESUME_AFTER_MS,
+    GazeSmoother, scrollStep, SMOOTHING, ZONES,
+  };
 })();
