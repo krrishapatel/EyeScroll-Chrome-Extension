@@ -29,6 +29,7 @@
         "<all_urls>"
       ],
       "js": [
+        "src/content/scroll-logic.js",
         "src/content/content.js"
       ],
       "css": [

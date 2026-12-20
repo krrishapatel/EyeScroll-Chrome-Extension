@@ -63,6 +63,7 @@ class EyeScrollBackground {
             sensitivity: 7,
             scrollCooldown: 100,
             smoothScroll: true,
+            pauseWhenNoFace: true,
             topZone: 20,
             bottomZone: 80,
             leftZone: 10,

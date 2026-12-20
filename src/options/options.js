@@ -7,6 +7,7 @@ class EyeScrollOptions {
             sensitivity: 7,
             scrollCooldown: 100,
             smoothScroll: true,
+            pauseWhenNoFace: true,
 
             // Zone settings
             topZone: 20,      // % from top
@@ -39,6 +40,7 @@ class EyeScrollOptions {
         this.scrollCooldownInput = document.getElementById('scroll-cooldown');
         this.scrollCooldownValue = document.getElementById('scroll-cooldown-value');
         this.smoothScrollCheckbox = document.getElementById('smooth-scroll');
+        this.pauseNoFaceCheckbox = document.getElementById('pause-no-face');
 
         // Zone settings
         this.topZoneInput = document.getElementById('top-zone');
@@ -157,6 +159,7 @@ class EyeScrollOptions {
         this.scrollCooldownValue.textContent = this.currentSettings.scrollCooldown;
 
         this.smoothScrollCheckbox.checked = this.currentSettings.smoothScroll;
+        this.pauseNoFaceCheckbox.checked = this.currentSettings.pauseWhenNoFace;
 
         // Zone settings
         this.topZoneInput.value = this.currentSettings.topZone;
@@ -191,6 +194,7 @@ class EyeScrollOptions {
             sensitivity: parseInt(this.sensitivityInput.value),
             scrollCooldown: parseInt(this.scrollCooldownInput.value),
             smoothScroll: this.smoothScrollCheckbox.checked,
+            pauseWhenNoFace: this.pauseNoFaceCheckbox.checked,
 
             // Zone settings
             topZone: parseInt(this.topZoneInput.value),

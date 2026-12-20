@@ -34,6 +34,7 @@ async function start({ gazeCalibration, gazeSmoothing }) {
         smoothed = smoothed ? [smoothed[0] + alpha * (x - smoothed[0]), smoothed[1] + alpha * (y - smoothed[1])] : [x, y];
         chrome.runtime.sendMessage({ action: 'gaze', screenX: smoothed[0], screenY: smoothed[1], t: Date.now() }).catch(() => {});
       } else {
+        smoothed = null; // don't blend the next face with a stale position
         chrome.runtime.sendMessage({ action: 'gaze', noFace: true, t: Date.now() }).catch(() => {});
       }
     } catch (e) {

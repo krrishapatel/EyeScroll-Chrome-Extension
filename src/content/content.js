@@ -39,15 +39,48 @@ class EyeScroll {
         this.settings = {
             scrollSpeed: 5,
             sensitivity: 7,
-            smoothScroll: true
+            smoothScroll: true,
+            pauseWhenNoFace: true
         };
+        this.facePresence = new EyeScrollLogic.FacePresence();
+        this.pausedNoFace = false;
         this.lastScrollTime = 0;
         this.scrollCooldown = 100;
 
         this.debug = false;
 
         console.log('EyeScroll instance created');
+        this.loadSettings();
         this.listenForGaze();
+    }
+
+    loadSettings() {
+        chrome.storage.sync.get('eyeScrollSettings').then(({ eyeScrollSettings }) => {
+            this.applySettings(eyeScrollSettings);
+        }).catch(() => {});
+    }
+
+    applySettings(settings) {
+        if (settings && typeof settings.pauseWhenNoFace === 'boolean') {
+            this.settings.pauseWhenNoFace = settings.pauseWhenNoFace;
+        }
+        if (!this.settings.pauseWhenNoFace) this.setPausedNoFace(false);
+    }
+
+    // Called for every sample from the tracker, with or without a face.
+    // Returns true if this sample should not scroll.
+    checkFace(hasFace, t) {
+        if (!this.settings.pauseWhenNoFace) return !hasFace;
+        const paused = this.facePresence.update(hasFace, t);
+        this.setPausedNoFace(paused);
+        return paused || !hasFace;
+    }
+
+    setPausedNoFace(paused) {
+        if (paused === this.pausedNoFace) return;
+        this.pausedNoFace = paused;
+        if (!paused) this.facePresence.reset();
+        updateIndicator();
     }
 
     // Gaze comes from the extension's offscreen document (camera + MediaPipe +
@@ -58,8 +91,12 @@ class EyeScroll {
             if (!msg) return;
             if (msg.action === 'gazeTrackingState') {
                 this.isTracking = !!msg.tracking;
+                if (!this.isTracking) this.setPausedNoFace(false);
                 updateIndicator();
-            } else if (msg.action === 'gaze' && !msg.noFace) {
+            } else if (msg.action === 'updateSettings') {
+                this.applySettings(msg.settings);
+            } else if (msg.action === 'gaze') {
+                if (this.checkFace(!msg.noFace, msg.t || Date.now())) return;
                 this.onGazeData(this.screenFractionToViewport(msg.screenX, msg.screenY), msg.t);
             }
         });
@@ -229,7 +266,11 @@ function initEyeScroll() {
 function updateIndicator() {
     const indicator = document.getElementById('eyescroll-indicator');
     if (indicator && eyeScrollInstance) {
-        if (eyeScrollInstance.isTracking) {
+        if (eyeScrollInstance.isTracking && eyeScrollInstance.pausedNoFace) {
+            indicator.innerHTML = '<strong>PAUSED: NO FACE</strong>';
+            indicator.style.background = 'linear-gradient(135deg, #7f8c8d, #95a5a6) !important';
+            indicator.title = 'No face in view - scrolling resumes when you look back';
+        } else if (eyeScrollInstance.isTracking) {
             indicator.innerHTML = '<strong>TRACKING ACTIVE</strong>';
             indicator.style.background = 'linear-gradient(135deg, #e74c3c, #c0392b) !important';
             indicator.title = 'Eye tracking active - look up/down to scroll';
