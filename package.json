@@ -5,7 +5,7 @@
   "main": "src/background/background.js",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node scripts/test-geometry.mjs",
+    "test": "node --test test/*.test.mjs",
     "bench:node": "node scripts/bench-node.mjs",
     "package": "npm run build && cd dist && zip -r ../eyescroll-extension.zip . -x '*.DS_Store'"
   },

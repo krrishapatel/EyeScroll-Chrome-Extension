@@ -178,7 +178,8 @@ src/
   background/   # service worker: starts/stops tracking, forwards gaze to the active tab
 models/         # gaze_cnn.onnx
 training/       # data prep, training, evaluation, ONNX export
-scripts/        # build, tests, Node benchmark
+scripts/        # build, Node benchmark
+test/           # unit tests (npm test)
 assets/         # icons (SVG)
 test.html
 ```
