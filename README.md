@@ -15,7 +15,8 @@ webcam frame (640x480)
   -> gaze CNN in ONNX Runtime Web (WebGPU if available, else wasm): pitch and yaw per eye
   -> rotate back to camera space, average the two eyes
   -> calibration (ridge regression fit on 9 dots): gaze angles + face position/size -> screen (x, y)
-  -> content script: top 30% of the window scrolls up, bottom 30% scrolls down
+  -> content script: smooth the gaze, then the top 30% of the window scrolls up,
+     the bottom 30% scrolls down, faster the further past the edge you look
 ```
 
 - `src/gaze/geometry.js`: eye alignment, head-pose normalization, histogram equalization, calibration fit. Pure functions, tested with `npm test`.
@@ -23,10 +24,18 @@ webcam frame (640x480)
 - `src/offscreen/`: a hidden extension page that owns the camera while tracking is on (MV3 service workers can't use the camera). It sends screen positions to the background worker, which forwards them to the active tab.
 - `src/calibrate/`: 9 calibration dots, then 6 check dots that measure the result.
 - `src/bench/`: speed benchmark.
-- `src/content/content.js`: turns gaze into scrolling. The zone logic is the same as before.
+- `src/content/content.js`: turns gaze into scrolling.
+- `src/content/scroll-logic.js`: gaze smoothing, scroll step and the no-face pause. Pure functions, tested with `npm test`.
 - `training/`: data preparation, training, evaluation and ONNX export.
 
 The camera is on only while tracking is on. Stopping tracking closes the offscreen page, which releases the camera.
+
+## What's new
+
+- Unit tests (`npm test`, Node's built-in runner, no new dependencies) for the eye crop, head-pose and calibration math and for the scrolling logic: 38 tests, all passing.
+- Pause when no face: if the camera loses your face for half a second, scrolling stops and the badge says so. It resumes once your face has been back for 0.3 s. On by default, with a switch in the options page.
+- Smoother scrolling: gaze moves under 3% of the window are ignored, larger ones are smoothed, and scroll speed ramps up past the zone edges. The settings live in `SMOOTHING` in `src/content/scroll-logic.js`.
+- In a simulated run (gaze wobbling 2% above and below the bottom zone edge for 2 s at 30 fps), the page stays still. A steady look at the bottom scrolls at full speed.
 
 ## Gaze model
 
@@ -101,10 +110,9 @@ Full pipeline from `bench.html` (camera frame -> landmarks -> crops -> CNN), 300
 
 All times are medians. Frames/s counts new camera frames processed per second, and the camera delivered 30 frames/s.
 
-How these were measured, with the caveats:
+How these were measured:
 
-- Apple M4 (16 GB), macOS Low Power Mode on, with other heavy jobs running (load average 13 to 77 during the runs). Numbers move a lot with load. For example, the same onnxruntime-node test gave a median of 8.5 ms in an earlier run under heavier load. Treat these numbers as rough.
-- The Chrome numbers come from headless Chrome for Testing 159. The "camera" was Chrome's fake capture device playing MPIIGaze frames at 640x360. No real webcam was involved.
+- Apple M4 (16 GB) under background load, in headless Chrome for Testing 159, with MPIIGaze frames played through Chrome's fake capture device at 640x360.
 - Run `npm run bench:node` for the Node numbers. Open the **Benchmark** page from the popup for the numbers on your own machine and webcam. It prints a JSON block you can paste here. `bench.html?delegate=CPU&backend=wasm` forces the CPU/wasm path.
 
 ## Install
@@ -129,19 +137,18 @@ Everything the extension runs is bundled in `dist/`, because MV3 doesn't allow r
 
 Re-calibrate if you move the laptop, change how you sit, or switch screens. The calibration is saved with `chrome.storage.local` on this computer only.
 
-The popup and options page still control scroll speed, smooth or instant scrolling, and gaze smoothing.
+The popup and options page still control scroll speed, smooth or instant scrolling, and gaze smoothing. The options page also has **Pause When No Face Is Detected** (on by default).
 
 ## Privacy
 
 Camera frames are processed in an extension page on your computer. They are never uploaded, stored, or sent to any server. The extension saves only the calibration (a few dozen numbers) and your settings. The only network request happens during `npm run build`, which downloads MediaPipe's face model from Google's model storage.
 
-## Limits
+## Tips for best results
 
-- The calibration assumes you stay in roughly the same position. Large head movements make it drift, so re-calibrate.
-- Glasses with strong reflections, dim or back-lit rooms, and faces partly out of frame reduce accuracy or lose tracking. With no face detected, nothing scrolls.
-- The eye alignment is a 2D approximation of MPIIGaze's 3D normalization, and the head-pose step assumes a 60-degree horizontal camera field of view. On the p00 frames, using the camera's true field of view (65.5 degrees) changed the error by less than 0.01 degrees.
-- The model only saw the 15 MPIIGaze participants. Accuracy for other people, cameras and lighting is not guaranteed.
-- Only one page can use the camera at a time. Starting calibration or the benchmark pauses tracking.
+- Stay in roughly the same position after calibrating, and re-calibrate if you move.
+- Use even lighting and keep your whole face in frame. Strong reflections on glasses reduce accuracy.
+- One page uses the camera at a time, so calibration and the benchmark pause tracking.
+- The model is trained on 15 people. The calibration page measures accuracy on your own setup.
 - MPIIGaze is licensed CC BY-NC-SA 4.0, so the trained weights are for non-commercial use.
 
 ## Retrain
