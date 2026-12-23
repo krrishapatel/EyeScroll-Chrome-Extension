@@ -296,13 +296,11 @@ class EyeScrollOptions {
     }
 
     openHelpPage() {
-        // Open help documentation (could be a local page or external URL)
-        window.open('https://github.com/your-repo/eyescroll/wiki', '_blank');
+        window.open('https://github.com/krrishapatel/EyeScroll-Chrome-Extension#readme', '_blank');
     }
 
     openFeedbackPage() {
-        // Open feedback form
-        window.open('mailto:feedback@eyescroll.com?subject=EyeScroll%20Feedback', '_blank');
+        window.open('https://github.com/krrishapatel/EyeScroll-Chrome-Extension/issues', '_blank');
     }
 }
 

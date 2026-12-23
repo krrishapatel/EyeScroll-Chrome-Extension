@@ -17,7 +17,7 @@
     "computer-vision",
     "onnx"
   ],
-  "author": "EyeScroll Team",
+  "author": "Krrisha Patel",
   "license": "MIT",
   "devDependencies": {
     "onnxruntime-node": "1.31.1"
