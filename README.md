@@ -1,5 +1,7 @@
 # EyeScroll
 
+**Scroll with your eyes.**
+
 A Chrome extension (Manifest V3) that scrolls the page based on where you look: look at the top of the window to scroll up, the bottom to scroll down, the middle to stop.
 
 Gaze is estimated from your webcam, on your computer. A face-landmark model finds your eyes, the extension cuts out aligned eye images, and a small CNN trained on the MPIIGaze dataset predicts where each eye is pointing. A short calibration maps that to your screen. Camera frames never leave the device.
